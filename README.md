@@ -517,3 +517,21 @@ sandbox; test issuer key rotation, backups and restoration; run load and
 failure testing; review data suppression and retention; obtain security and
 privacy approval. The enterprise architecture is an implemented reference
 with optional adapters, not an audited, fully live production platform.
+
+## Dashboard report gallery
+
+The images below are **static report exports**, generated from the project's deterministic synthetic-data report calculations. They are not browser screenshots and do not contain real user data.
+
+### Overview — task outcomes, acquisition and conversion funnel
+
+![Synthetic dashboard overview](docs/report-previews/overview.png)
+
+### Resource usage — calls, errors, latency, tokens and cost
+
+![Synthetic resource usage report](docs/report-previews/resources.png)
+
+### Evaluation insights — recommendations and forecast
+
+![Synthetic evaluation insights report](docs/report-previews/insights.png)
+
+See [reproduction instructions](docs/report-previews/README.md). The [Capture dashboard screenshots workflow](.github/workflows/dashboard-screenshots.yml) installs Chromium on a GitHub runner, generates synthetic data, captures the running dashboard, and commits the three actual browser captures when successful. The static previews are independent of the workflow's outcome.

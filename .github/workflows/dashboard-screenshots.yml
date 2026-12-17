@@ -1,0 +1,53 @@
+name: Capture dashboard screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dashboard-screenshots.yml'
+permissions:
+  contents: write
+concurrency:
+  group: dashboard-screenshot-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dashboard and browser
+        run: |
+          python -m pip install "fastapi>=0.115,<1" "uvicorn>=0.30,<1" "pydantic>=2.9,<3" "playwright>=1.49,<2"
+          python -m playwright install --with-deps chromium
+      - name: Generate synthetic data and capture actual dashboard
+        run: |
+          python -m agent_analytics --db "${RUNNER_TEMP}/demo.sqlite" demo
+          ANALYTICS_DB="${RUNNER_TEMP}/demo.sqlite" python -m uvicorn agent_analytics.web:app --host 127.0.0.1 --port 8080 > "${RUNNER_TEMP}/dashboard.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/health > /dev/null; then break; fi
+            sleep 1
+          done
+          python scripts/capture_dashboard.py --out docs/screenshots
+      - name: Commit generated screenshots only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/screenshots/overview.png docs/screenshots/resources-and-insights.png docs/screenshots/platform-filter.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Capture dashboard screenshots from synthetic data"
+          git push origin HEAD:main
+      - name: Upload screenshots for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: ignore

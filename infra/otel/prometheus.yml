@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: analytics-api
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics-token
+    static_configs:
+      - targets: ["agent-analytics:8080"]
+  - job_name: aggregate-import
+    static_configs:
+      - targets: ["otel-collector:9464"]

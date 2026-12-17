@@ -1,0 +1,7 @@
+{
+ "title":"Agent Analytics Operations","uid":"agent-analytics-ops","schemaVersion":39,
+ "panels":[
+  {"id":1,"type":"timeseries","title":"Report request rate","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(agent_analytics_requests_total{outcome=\"report\"}[5m]))","refId":"A"}]},
+  {"id":2,"type":"timeseries","title":"Denied requests","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(agent_analytics_requests_total{outcome=\"denied\"}[5m]))","refId":"A"}]}
+ ]
+}

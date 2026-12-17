@@ -20,8 +20,51 @@ function bar(parent, name, value, fraction, style) {
   progress.max=100; progress.value=Math.max(0,Math.min(100,fraction)); progress.setAttribute("aria-label",name);
   track.append(progress); item.append(label,track); parent.append(item);
 }
+let catalog=[];
+function reportValue(value,unit){
+  if(value===null)return "Unavailable";
+  if(unit==="USD"||unit==="USD/task")return "$"+Number(value).toLocaleString("en-US",{minimumFractionDigits:unit==="USD"?2:3,maximumFractionDigits:unit==="USD"?2:4});
+  if(unit==="%")return pct(value);
+  return Number(value).toLocaleString("en-US",{maximumFractionDigits:2})+" "+unit;
+}
+function renderCatalog(){
+  const root=$("report-cards"); root.replaceChildren();
+  const group=$("report-category").value;
+  const selected=catalog.filter(r=>r.category===group);
+  $("report-count").textContent=catalog.length+" aggregate reports · "+selected.length+" in "+group;
+  selected.forEach(r=>{
+    const card=el("article",undefined,"library-card");card.dataset.reportId=r.id;
+    card.append(el("h3",r.title),el("p",r.description,"sub"));
+    const available=r.points.filter(p=>p.value!==null);
+    if(!available.length) card.append(el("p","Insufficient observations for this selection.","empty"));
+    else if(r.kind==="series"){
+      const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+      svg.setAttribute("viewBox","0 0 400 134");svg.setAttribute("width","100%");svg.setAttribute("role","img");svg.setAttribute("aria-label",r.title);
+      const hi=Math.max(1,...available.map(p=>p.value));
+      const first=new Date(r.points[0].label).valueOf(),last=new Date(r.points[r.points.length-1].label).valueOf(), day=86400000;
+      const span=Math.max(1,(last-first)/day+1),step=390/span;
+      r.points.forEach(p=>{if(p.value===null)return;const rect=document.createElementNS(ns,"rect");
+        const height=p.value/hi*118,offset=(new Date(p.label).valueOf()-first)/day;
+        for(const [k,v] of Object.entries({x:5+offset*step,y:128-height,width:Math.max(.5,step*.78),height,fill:"#4169e1"}))rect.setAttribute(k,String(v));
+        const title=document.createElementNS(ns,"title");title.textContent=p.label+": "+reportValue(p.value,r.unit);rect.append(title);svg.append(rect);});
+      card.append(svg,el("p",r.points[0].label+" – "+r.points[r.points.length-1].label,"empty"));
+    }else{
+      const max=r.unit==="%"?100:Math.max(1,...available.map(p=>p.value));
+      r.points.forEach(p=>{
+        if(p.value===null)card.append(el("p",p.label+" · unavailable","empty"));
+        else bar(card,p.label,reportValue(p.value,r.unit),100*p.value/max);
+      });
+    }
+    const details=el("details"),table=el("table"),body=el("tbody");
+    const header=el("tr");header.append(el("th",r.dimension),el("th","Value ("+r.unit+")"));body.append(header);
+    r.points.forEach(p=>{const tr=el("tr");tr.append(el("td",p.label),el("td",reportValue(p.value,r.unit)));body.append(tr);});
+    table.append(body);details.append(el("summary","View data table"),table);card.append(details);root.append(card);
+  });
+}
+$("report-category").addEventListener("change",renderCatalog);
 function render(data) {
   const t=data.totals;
+  catalog=data.catalog||[];renderCatalog();
   $("kpis").replaceChildren();
   for (const [label,value,caption] of [
     ["Task starts",integer(t.started),"Reported starts"],

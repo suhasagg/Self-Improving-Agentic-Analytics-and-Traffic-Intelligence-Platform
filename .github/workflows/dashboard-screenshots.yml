@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- docs/screenshots/overview.png docs/screenshots/resources-and-insights.png docs/screenshots/platform-filter.png
+          git add -- docs/screenshots/overview.png docs/screenshots/resources-and-insights.png docs/screenshots/platform-filter.png docs/screenshots/library-acquisition.png docs/screenshots/library-outcomes.png docs/screenshots/library-operations.png docs/screenshots/library-economics.png docs/screenshots/library-trends.png docs/screenshots/library-data-quality.png
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Capture dashboard screenshots from synthetic data"
           git push origin HEAD:main

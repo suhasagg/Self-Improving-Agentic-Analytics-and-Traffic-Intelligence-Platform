@@ -535,3 +535,60 @@ The images below are **static report exports**, generated from the project's det
 ![Synthetic evaluation insights report](docs/report-previews/insights.png)
 
 See [reproduction instructions](docs/report-previews/README.md). The [Capture dashboard screenshots workflow](.github/workflows/dashboard-screenshots.yml) installs Chromium on a GitHub runner, generates synthetic data, captures the running dashboard, and commits the three actual browser captures when successful. The static previews are independent of the workflow's outcome.
+
+## Expanded report library — 28 analytical reports
+
+The report catalog is generated directly from the selected, authorized aggregate
+snapshot. The demo and enterprise dashboard both show category filtering, charts
+and data tables; analysts and administrators can also download each report as CSV.
+No raw request or personal identifier collection is required.
+
+| Category | Reports | Demo-data report gallery |
+|---|---:|---|
+| Acquisition | 4 | [Preview](docs/report-library/acquisition.png) |
+| Outcomes and conversion | 7 | [Preview](docs/report-library/outcomes.png) |
+| Operations and reliability | 5 | [Preview](docs/report-library/operations.png) |
+| Cost and resource economics | 5 | [Preview](docs/report-library/economics.png) |
+| Daily and seven-day trends | 5 | [Preview](docs/report-library/trends.png) |
+| Data quality | 2 | [Preview](docs/report-library/data-quality.png) |
+
+### Report definitions and visuals
+
+![Acquisition report library preview](docs/report-library/acquisition.png)
+
+![Outcomes and conversion report library preview](docs/report-library/outcomes.png)
+
+![Operations report library preview](docs/report-library/operations.png)
+
+![Economics report library preview](docs/report-library/economics.png)
+
+![Trends report library preview](docs/report-library/trends.png)
+
+![Data quality report library preview](docs/report-library/data-quality.png)
+
+These images are **static previews** generated from the actual synthetic-data
+report catalog, not browser screenshots. The capture workflow has been updated
+to include each of the six report categories when a browser-enabled runner
+succeeds. See [report library reproducibility notes](docs/report-library/README.md).
+
+### API, calculation semantics and access
+
+- The demo /api/report and tenant-scoped /api/v2/{tenant}/report endpoints return
+  a catalog array with stable report IDs, category, title, description, dimension,
+  unit, kind and labeled numeric points.
+- The enterprise GET /api/v2/{tenant}/reports/{report_id}.csv endpoint exports
+  exactly the selected report with the same date/platform filters; viewer access
+  is denied, and analyst or admin authorization is required.
+- Totals reconcile across reported categories. Rates are calculated from summed
+  numerators and denominators; undefined rates are null rather than zero.
+- Daily trends include observed UTC days; missing days are not imputed. Seven-day
+  comparison requires fourteen consecutive observed dates ending at the selected
+  end date. Coverage reports show day presence, not proof of source completeness.
+- The report catalog is intentionally coarse aggregate analytics; no inferred
+  identities, raw traffic inspection, autonomous actions or individual journeys.
+
+The expanded local test suite has 24 passing tests, including report count,
+aggregation reconciliation, filtering, missing-data semantics, window comparison,
+and tenant/role-restricted export. The static dashboard JavaScript passed syntax
+checking; the React build and browser screenshots require their dependencies and
+have not been verified in the local executor.

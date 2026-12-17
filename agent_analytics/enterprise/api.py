@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from ..core import report,recommendations
+from ..report_catalog import build_catalog
 from .governance import Access,Audit
 from .knowledge import forecast,graph_retrieve
 from .integrations import forecast_cached
@@ -52,7 +53,7 @@ def create_app(access:Access, root:Path, audit:Audit, redis_client=None):
         for item in proposals:item["sources"]=graph_retrieve(item["rule"])
         prediction=forecast_cached(redis_client,tenant,data) if redis_client else forecast(data)
         with lock:metrics["report"]+=1
-        return {**data,"recommendations":proposals,"forecast":prediction}
+        return {**data,"recommendations":proposals,"forecast":prediction,"catalog":build_catalog(data)}
     @app.get("/api/v2/{tenant}/export.csv")
     def export(tenant:str,req:Request,start:date|None=None,end:date|None=None,platform:str|None=None):
         authorize(req,tenant,"export",{"analyst","admin"})
@@ -61,6 +62,19 @@ def create_app(access:Access, root:Path, audit:Audit, redis_client=None):
         writer=csv.DictWriter(out,fieldnames=fields,extrasaction="ignore");writer.writeheader();writer.writerows(data["days"])
         with lock:metrics["export"]+=1
         return Response(out.getvalue(),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=aggregate-report.csv"})
+    @app.get("/api/v2/{tenant}/reports/{report_id}.csv")
+    def export_catalog_report(tenant:str,report_id:str,req:Request,start:date|None=None,end:date|None=None,platform:str|None=None):
+        authorize(req,tenant,"export-report",{"analyst","admin"})
+        data=get_snapshot(tenant,start,end,platform)
+        item=next((r for r in build_catalog(data) if r["id"]==report_id),None)
+        if item is None:raise HTTPException(404,"unknown report")
+        out=io.StringIO()
+        writer=csv.writer(out)
+        writer.writerow([item["dimension"],"value","unit"])
+        writer.writerows((p["label"],p["value"],item["unit"]) for p in item["points"])
+        with lock:metrics["export"]+=1
+        return Response(out.getvalue(),media_type="text/csv",
+                        headers={"Content-Disposition":"attachment; filename="+item["id"]+".csv"})
     @app.post("/api/v2/{tenant}/a2a")
     async def a2a(tenant:str,req:Request):
         authorize(req,tenant,"a2a-report")

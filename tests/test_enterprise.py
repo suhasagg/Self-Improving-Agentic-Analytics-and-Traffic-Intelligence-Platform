@@ -77,4 +77,11 @@ class EnterpriseTests(unittest.TestCase):
         self.assertEqual(self.client.post(path,json=request,headers=headers).json()["error"]["code"],-32601)
         self.assertEqual(self.client.post("/api/v2/b/a2a",json=request,headers=headers).status_code,403)
 
+    def test_catalog_export(self):
+        r=self.client.get("/api/v2/a/reports/platform-volume.csv",headers=self.auth())
+        self.assertEqual(r.status_code,200);self.assertIn("platform,value,unit",r.text)
+        self.assertEqual(self.client.get("/api/v2/b/reports/platform-volume.csv",headers=self.auth("bob")).status_code,403)
+        self.assertEqual(self.client.get("/api/v2/b/reports/platform-volume.csv",headers=self.auth()).status_code,403)
+        self.assertEqual(self.client.get("/api/v2/a/reports/unknown.csv",headers=self.auth()).status_code,404)
+
 if __name__=="__main__":unittest.main()

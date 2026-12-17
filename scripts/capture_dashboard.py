@@ -25,6 +25,14 @@ def main():
         page.get_by_role("button",name="Apply filters").click()
         page.wait_for_function("document.querySelectorAll('#resourceRows tr').length===1")
         page.screenshot(path=str(a.out/"platform-filter.png"))
+        page.select_option("#platform","")
+        page.get_by_role("button",name="Apply filters").click()
+        page.wait_for_function("document.querySelectorAll('#resourceRows tr').length===6")
+        for category in ("Acquisition","Outcomes","Operations","Economics","Trends","Data quality"):
+            page.select_option("#report-category",category)
+            container=page.locator("#report-library")
+            assert container.locator(".library-card").count()>0
+            container.screenshot(path=str(a.out/("library-"+category.lower().replace(" ","-")+".png")))
         if errors:
             raise RuntimeError(errors)
         browser.close()

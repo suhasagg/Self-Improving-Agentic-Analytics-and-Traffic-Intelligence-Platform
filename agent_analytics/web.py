@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from .core import report, recommendations, reviews
+from .report_catalog import build_catalog
 
 STATIC = Path(__file__).parent/"static"
 def create_app(db_path: Path | None=None, token: str | None=None):
@@ -40,6 +41,7 @@ def create_app(db_path: Path | None=None, token: str | None=None):
             raise HTTPException(400,str(exc)) from exc
         result["recommendations"]=recommendations(result)
         result["reviews"]=reviews(path)
+        result["catalog"]=build_catalog(result)
         return result
     app.mount("/static",StaticFiles(directory=STATIC),name="static")
     return app

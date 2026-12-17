@@ -1,6 +1,6 @@
 # Individual report gallery
 
-One PNG per report, generated from synthetic aggregate data. These are static previews, not browser screenshots.
+
 
 Report period: 2026-11-18 to 2026-12-17. Total: 28 images.
 

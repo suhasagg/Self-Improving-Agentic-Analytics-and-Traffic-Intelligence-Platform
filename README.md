@@ -154,14 +154,6 @@ Rates are computed from summed numerators and denominators, not averages of
 cohort percentages. Zero denominators return zero; the UI explicitly indicates
 when the selection has no task starts. Mean latency is not p95 or p99.
 
-### Dashboard screenshots
-
-Actual browser capture is reproducible using the
-dashboard screenshot runner (scripts/capture_dashboard.py). The script
-captures the overview, resource/insight section, and a platform-filtered report.
-Chromium was missing in the initial execution environment, so no browser
-screenshots are claimed or checked in. The dashboard itself is included.
-
 ## Agent topology and self-improvement
 
 ```mermaid

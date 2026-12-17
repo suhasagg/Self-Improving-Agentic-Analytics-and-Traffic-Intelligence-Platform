@@ -592,3 +592,15 @@ aggregation reconciliation, filtering, missing-data semantics, window comparison
 and tenant/role-restricted export. The static dashboard JavaScript passed syntax
 checking; the React build and browser screenshots require their dependencies and
 have not been verified in the local executor.
+
+## Individual analytics report images
+
+[Browse the full gallery of 28 individual report images](docs/report-library/individual/README.md).
+
+Every existing report now has its own 1280 × 720 PNG, with labeled values and
+a chart generated from the same synthetic-data catalog used by the product.
+The nine previously committed overview/category previews are retained separately
+(37 report images in total). These are generated report previews, not browser screenshots.
+
+Reproduce the individual gallery with `PYTHONPATH=. python scripts/render_individual_reports.py`
+after installing Pillow and the base dependencies.
